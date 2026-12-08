@@ -4,6 +4,7 @@ Simple scripts to increase efficiency in daily tasks during development. Not
 anything you should run in a production environment.
 
 ## Scripts
+- [deploy](#deploy)
 - [dig_all](#dig_all)
 - [fix_gif](#fix_gif)
 - [git_pull](#git_pull)
@@ -13,6 +14,38 @@ anything you should run in a production environment.
 - [recurse_chmod](#recurse_chmod)
 - [rename_mysql_db](#rename_mysql_db)
 - [rotate.sh](#rotatesh)
+
+### deploy
+SSHs to a host (via `~/.ssh/config`) and runs a remote script looked up from
+`~/.deploy/<server>/<type>`. The file contents are the remote script path. Any
+extra arguments are forwarded to that script.
+
+If `~/.deploy/<server>/sudo` exists, the remote command is run with `sudo`.
+Otherwise it runs as the login user.
+
+| Argument | Optional | Description |
+| -------- | -------- | ----------- |
+| server | no | Host alias (must match a folder under `~/.deploy/` and an SSH `Host`). |
+| type | no | Name of the file under `~/.deploy/<server>/` that holds the remote path. |
+| args... | yes | Extra arguments passed through to the remote script. |
+| --install | yes | Install bash tab completion (instead of deploying). |
+
+Example layout:
+```console
+~/.deploy/cow_prod/rest      # contains: /home/ubuntu/rest.sh
+~/.deploy/cow_dev/rest       # contains: /root/staging/rest.sh
+~/.deploy/cow_dev/sudo       # marker: use sudo on this host
+```
+
+```console
+foo@bar:~$ deploy --install
+Installed bash completion: /home/foo/.local/share/bash-completion/completions/deploy
+Restart the shell, or run: source "..."
+foo@bar:~$ deploy cow_prod rest all
+→ ssh cow_prod → /home/ubuntu/rest.sh all
+foo@bar:~$ deploy cow_dev rest all
+→ ssh cow_dev → sudo /root/staging/rest.sh all
+```
 
 ### dig_all
 A bash script to find all dns records for a domain by looping through available

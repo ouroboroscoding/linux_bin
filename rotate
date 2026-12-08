@@ -1,0 +1,25 @@
+#!/bin/bash
+
+# Usage: ./rotate.sh <input> <clock|counter>
+# clock   → 90° clockwise  (transpose=1)
+# counter → 90° counter-clockwise (transpose=2)
+
+if [[ $# -lt 2 ]]; then
+	echo "Usage: $0 <input> <clock|counter>" >&2
+	exit 1
+fi
+
+case "$2" in
+	clock)   dir=1 ;;
+	counter) dir=2 ;;
+	*)
+		echo "Direction must be clock or counter" >&2
+		exit 1
+		;;
+esac
+
+base="${1%.*}"
+ext="${1##*.}"
+out="${base}_rotate.${ext}"
+
+ffmpeg -i "$1" -vf "transpose=${dir}" "$out"
